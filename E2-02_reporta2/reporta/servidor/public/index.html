@@ -4,23 +4,150 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f766e">
-  <title>Reporta — Ocorrencias na Via Publica</title>
+  <title>Reporta — Ocorrências na Via Pública</title>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icones/icone-192.png" type="image/png">
   <link rel="stylesheet" href="/estilos.css">
 </head>
 <body>
   <header class="cabecalho">
-    <h1>Reporta</h1>
-    <p>Esqueleto da aplicacao PWA — Ocorrencias na via publica.</p>
+    <div class="cabecalho-conteudo">
+      <a class="marca" href="/" aria-label="Reporta, início">
+        <span class="marca-icone" aria-hidden="true">R</span>
+        <span>Reporta</span>
+      </a>
+      <p>Ajude a melhorar as ruas da sua comunidade.</p>
+    </div>
   </header>
 
   <main class="conteudo">
-    <section class="cartao">
-      <h2>Estado do sistema</h2>
-      <p id="estado-sw">A registar Service Worker...</p>
+    <section class="introducao" aria-labelledby="titulo-principal">
+      <div>
+        <p class="sobretitulo">Comunidade mais atenta, ruas melhores</p>
+        <h1 id="titulo-principal">O que precisa de atenção na sua rua?</h1>
+        <p>Comunique problemas no espaço público e acompanhe as ocorrências próximas.</p>
+      </div>
+      <div class="estado-sistema" aria-live="polite">
+        <p id="estado-api">A ligar ao servidor...</p>
+        <p id="estado-sw">A registar Service Worker...</p>
+      </div>
     </section>
+
+    <div class="grelha">
+      <section class="cartao" aria-labelledby="titulo-formulario">
+        <div class="titulo-cartao">
+          <span class="numero-passo" aria-hidden="true">01</span>
+          <div>
+            <h2 id="titulo-formulario">Comunicar ocorrência</h2>
+            <p>Descreva o problema e indique onde se encontra.</p>
+          </div>
+        </div>
+
+        <form id="formulario-ocorrencia">
+          <label for="categoria">Tipo de problema</label>
+          <select id="categoria" name="categoria" required disabled>
+            <option value="">A carregar categorias...</option>
+          </select>
+
+          <label for="descricao">Descrição</label>
+          <textarea id="descricao" name="descricao" rows="4" minlength="10" maxlength="500" placeholder="Ex.: Buraco fundo junto à passadeira, em frente ao número 12." required></textarea>
+          <span class="ajuda-campo">Entre 10 e 500 caracteres.</span>
+
+          <label for="fotografia">Fotografia (opcional, JPEG até 300 KB)</label>
+          <input id="fotografia" name="fotografia" type="file" accept="image/jpeg">
+          <p class="ajuda-campo" id="estado-fotografia">Sem fotografia selecionada.</p>
+
+          <div class="titulo-localizacao">
+            <div>
+              <h3>Localização</h3>
+              <p>Use a localização atual ou introduza as coordenadas.</p>
+            </div>
+            <button class="botao-secundario" id="obter-localizacao" type="button">Usar localização atual</button>
+          </div>
+
+          <div class="campos-localizacao">
+            <div>
+              <label for="latitude">Latitude</label>
+              <input id="latitude" name="latitude" type="number" min="-90" max="90" step="any" placeholder="38.7223" required>
+            </div>
+            <div>
+              <label for="longitude">Longitude</label>
+              <input id="longitude" name="longitude" type="number" min="-180" max="180" step="any" placeholder="-9.1393" required>
+            </div>
+            <div>
+              <label for="precisao">Precisão (m)</label>
+              <input id="precisao" name="precisao" type="number" min="0" step="any" placeholder="Opcional">
+            </div>
+          </div>
+
+          <button class="botao-principal" id="submeter-ocorrencia" type="submit" disabled>Verificar e comunicar</button>
+          <p class="mensagem" id="mensagem-formulario" role="status" aria-live="polite"></p>
+        </form>
+
+        <section class="painel-candidatas" id="painel-candidatas" aria-labelledby="titulo-candidatas" hidden>
+          <h3 id="titulo-candidatas">Ocorrências semelhantes</h3>
+          <p>Se alguma sugestão for um problema diferente, assinale-a para não a fundir com esta comunicação.</p>
+          <div class="lista-candidatas" id="lista-candidatas"></div>
+          <button class="botao-principal" id="confirmar-comunicacao" type="button">Continuar e enviar</button>
+        </section>
+      </section>
+
+      <section class="cartao cartao-lista" aria-labelledby="titulo-lista">
+        <div class="titulo-cartao titulo-lista">
+          <span class="numero-passo numero-passo-lista" aria-hidden="true">02</span>
+          <div>
+            <h2 id="titulo-lista">Ocorrências próximas</h2>
+            <p>Consulte problemas ativos na área indicada.</p>
+          </div>
+          <button class="botao-secundario botao-atualizar" id="atualizar-ocorrencias" type="button" disabled>Atualizar</button>
+        </div>
+        <p class="nota-lista">A pesquisa cobre uma área num raio aproximado de 1 km.</p>
+        <p class="mensagem mensagem-lista" id="estado-lista" role="status" aria-live="polite">Indique uma localização para consultar ocorrências.</p>
+        <div class="lista-ocorrencias" id="lista-ocorrencias"></div>
+      </section>
+    </div>
+
+    <div class="grelha-secundaria">
+      <section class="cartao" aria-labelledby="titulo-alteracoes">
+        <div class="titulo-cartao titulo-lista">
+          <div>
+            <h2 id="titulo-alteracoes">As minhas atualizações</h2>
+            <p>Comunicados e reforços alterados desde a última consulta.</p>
+          </div>
+          <button class="botao-secundario botao-atualizar" id="atualizar-alteracoes" type="button">Sincronizar</button>
+        </div>
+        <div class="acoes-cursor">
+          <span id="cursor-atual">Cursor guardado: 0</span>
+          <button class="botao-link" id="reiniciar-cursor" type="button">Consultar desde o início</button>
+        </div>
+        <p class="mensagem" id="estado-alteracoes" role="status" aria-live="polite">Ainda não consultado.</p>
+        <div class="lista-ocorrencias" id="lista-alteracoes"></div>
+      </section>
+
+      <section class="cartao" aria-labelledby="titulo-administracao">
+        <div class="titulo-cartao">
+          <span class="numero-passo numero-passo-admin" aria-hidden="true">03</span>
+          <div>
+            <h2 id="titulo-administracao">Administração</h2>
+            <p>Atualize o estado de uma ocorrência usando o token de administrador.</p>
+          </div>
+        </div>
+        <label for="token-admin">Token de administrador</label>
+        <input id="token-admin" type="password" autocomplete="off" placeholder="Introduza o token">
+        <p class="ajuda-campo">O token fica apenas nesta página e não é guardado.</p>
+        <p class="mensagem" id="estado-administracao" role="status" aria-live="polite"></p>
+      </section>
+    </div>
   </main>
+
+  <dialog class="dialogo-fotografia" id="dialogo-fotografia" aria-labelledby="titulo-dialogo-fotografia">
+    <div class="dialogo-cabecalho">
+      <h2 id="titulo-dialogo-fotografia">Fotografia da ocorrência</h2>
+      <button class="botao-secundario" id="fechar-fotografia" type="button">Fechar</button>
+    </div>
+    <p class="mensagem" id="estado-dialogo-fotografia" role="status" aria-live="polite"></p>
+    <img id="imagem-fotografia" alt="Fotografia associada à ocorrência">
+  </dialog>
 
   <script src="/bd.js"></script>
   <script src="/formulario.js"></script>

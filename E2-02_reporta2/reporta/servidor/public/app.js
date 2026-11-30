@@ -12,5 +12,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         estadoEl.textContent = `Erro ao registar Service Worker: ${erro.message}`;
       }
     }
+  } else if (estadoEl) {
+    estadoEl.textContent = 'Este browser não suporta Service Worker.';
   }
 });

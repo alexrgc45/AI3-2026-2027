@@ -75,8 +75,9 @@ components:
         - versao
       properties:
         id:
-          type: integer
-          example: 87
+          type: string
+          format: uuid
+          example: 00756935-c66f-4b36-9998-d74942e1157f
         categoria:
           type: string
           example: buraco
@@ -140,7 +141,8 @@ components:
         recusadas:
           type: array
           items:
-            type: integer
+            type: string
+            format: uuid
           description: Lista de IDs de ocorrencias candidatas recusadas explicitamente pelo cidadao.
 
     RespostaComunicacao:
@@ -272,6 +274,10 @@ paths:
               schema:
                 type: string
               description: URI da ocorrencia criada (/v1/ocorrencias/{id})
+            Idempotent-Replayed:
+              schema:
+                type: boolean
+              description: Presente com valor true quando a resposta provem do registo de idempotencia.
           content:
             application/json:
               schema:
@@ -329,7 +335,8 @@ paths:
           in: path
           required: true
           schema:
-            type: integer
+            type: string
+            format: uuid
         - name: Idempotency-Key
           in: header
           required: true
@@ -353,6 +360,9 @@ paths:
             Location:
               schema:
                 type: string
+            Idempotent-Replayed:
+              schema:
+                type: boolean
           content:
             application/json:
               schema:
@@ -419,7 +429,8 @@ paths:
           in: path
           required: true
           schema:
-            type: integer
+            type: string
+            format: uuid
       responses:
         '200':
           description: Imagem JPEG da ocorrencia
@@ -489,7 +500,8 @@ paths:
           in: path
           required: true
           schema:
-            type: integer
+            type: string
+            format: uuid
       requestBody:
         required: true
         content:

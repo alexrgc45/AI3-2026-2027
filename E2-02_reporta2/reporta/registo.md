@@ -132,3 +132,17 @@ Com `SIMULAR_PERDA_RESPOSTA=1`, a primeira resposta bem-sucedida foi fechada dep
 - Em caso de timeout, a repeticao executa o replay original e nao incrementa versao, comunicacoes ou estado outra vez.
 - Se o cliente recebe 503, deve aplicar `Retry-After: 2` e repetir com a mesma chave.
 - A chave e o corpo canonico sao persistidos no JSON; reiniciar o servidor nao elimina uma resposta idempotente ainda dentro do TTL.
+
+## Interface Web
+
+A pagina `servidor/public/index.html` disponibiliza os fluxos da API do Reporta:
+
+- carrega categorias e os respetivos raios;
+- recolhe coordenadas do browser ou aceita latitude e longitude introduzidas manualmente;
+- consulta ocorrencias semelhantes antes do envio e permite excluir explicitamente sugestoes;
+- cria ocorrencias com descricao e fotografia JPEG opcional ate 300 KB;
+- lista ocorrencias ativas na area indicada, permite reforca-las com comentario opcional e consultar as fotografias;
+- consulta as alteracoes do cidadao a partir de um cursor guardado no browser;
+- permite alterar o estado de uma ocorrencia com o token de administrador.
+
+O identificador do cidadao e guardado em `localStorage`. O envio usa uma chave de idempotencia que e reutilizada se o pedido falhar e o utilizador repetir o mesmo conteudo. O token de administrador nao e guardado. A interface precisa de ligacao ao servidor para executar estes pedidos; a fila de submissao offline ainda nao esta implementada.

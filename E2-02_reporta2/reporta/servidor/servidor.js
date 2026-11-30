@@ -300,7 +300,7 @@ app.post('/v1/ocorrencias', (req, res) => {
   }
   if (corpo.recusadas !== undefined &&
       (!Array.isArray(corpo.recusadas) ||
-       corpo.recusadas.some((id) => !Number.isInteger(id)))) {
+       corpo.recusadas.some((id) => typeof id !== 'string' || !UUID_RE.test(id)))) {
     return responderErro(res, 400, 'Dados invalidos.');
   }
   const fotografia = validarFotografia(corpo.fotografia);
