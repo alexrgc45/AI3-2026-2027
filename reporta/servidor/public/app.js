@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       await navigator.serviceWorker.register('/sw.js');
       if (estadoEl) {
-        estadoEl.textContent = 'Service Worker registado e ativo.';
+        estadoEl.textContent = 'Service Worker Ativo';
       }
     } catch (erro) {
       if (estadoEl) {

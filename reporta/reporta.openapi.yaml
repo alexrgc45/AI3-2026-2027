@@ -116,45 +116,6 @@ components:
           type: string
           example: Pedido invalido.
 
-    NovaOcorrenciaPedido:
-      type: object
-      required:
-        - categoria
-        - descricao
-        - localizacao
-      properties:
-        categoria:
-          type: string
-          example: buraco
-        descricao:
-          type: string
-          minLength: 10
-          maxLength: 500
-          example: Buraco na estrada junto ao cruzamento principal.
-        localizacao:
-          $ref: '#/components/schemas/Localizacao'
-        fotografia:
-          type: string
-          nullable: true
-          description: Data URL JPEG (image/jpeg;base64,...) com no maximo 300 KB.
-        recusadas:
-          type: array
-          items:
-            type: integer
-          description: Lista de IDs de ocorrencias candidatas recusadas explicitamente pelo cidadao.
-
-    RespostaComunicacao:
-      type: object
-      required:
-        - resultado
-        - ocorrencia
-      properties:
-        resultado:
-          type: string
-          enum: [criada, reforcada, ja-comunicada]
-        ocorrencia:
-          $ref: '#/components/schemas/Ocorrencia'
-
 paths:
   /v1/categorias:
     get:
@@ -258,12 +219,6 @@ paths:
           schema:
             type: string
             format: uuid
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/NovaOcorrenciaPedido'
       responses:
         '201':
           description: Nova ocorrencia criada
@@ -272,10 +227,6 @@ paths:
               schema:
                 type: string
               description: URI da ocorrencia criada (/v1/ocorrencias/{id})
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RespostaComunicacao'
         '200':
           description: Comunicacao fundida numa ocorrencia existente (reforcada) ou ja comunicada anteriormente pelo mesmo cidadao (ja-comunicada)
           headers:
@@ -286,10 +237,6 @@ paths:
               schema:
                 type: boolean
               description: Presente com valor true quando a resposta provem do registo de idempotencia.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RespostaComunicacao'
         '400':
           description: Dados invalidos, fotografia acima de 300 KB ou Idempotency-Key mal formada
           content:
@@ -353,10 +300,6 @@ paths:
             Location:
               schema:
                 type: string
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RespostaComunicacao'
         '200':
           description: O cidadao ja tinha comunicado ou reforcado esta ocorrencia (ou repeticao idempotente)
           headers:
@@ -366,10 +309,6 @@ paths:
             Idempotent-Replayed:
               schema:
                 type: boolean
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/RespostaComunicacao'
         '400':
           description: Pedido ou cabecalhos invalidos
           content:
