@@ -1,6 +1,6 @@
 # Registo do Projeto — Reporta
 
-## Seccao 2 · Diagnostico inicial
+## Diagnostico inicial
 
 - **(a) A Ana e o Bruno comunicam, sem rede e com dez minutos de diferenca, o mesmo buraco. A Ana sincroniza primeiro. O que deve acontecer quando o Bruno sincronizar? E se for a Ana a comunica-lo duas vezes?**
   Quando o Bruno sincronizar, o servidor verifica que ja existe uma ocorrencia ativa (criada pela Ana) da mesma categoria (`buraco`) dentro do raio definido e funde automaticamente a comunicacao do Bruno nessa ocorrencia (`200 OK`, `resultado: "reforcada"`), incrementando o contador de `comunicacoes` para `2` e registando o Bruno nos participantes. Se for a propria Ana a comunica-lo duas vezes, o servidor deteta que o seu identificador (`X-Cidadao`) ja faz parte dos participantes daquela ocorrencia, pelo que nao cria uma nova nem sobe o contador (mantem `comunicacoes = 1`), respondendo `200 OK` com `resultado: "ja-comunicada"`.
