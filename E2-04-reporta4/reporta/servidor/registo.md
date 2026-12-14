@@ -396,3 +396,9 @@ esta execução são mantidos para poder conferir os resultados e a ordem das ve
    ```
 4. Aceder à aplicação em `http://localhost:3000`.
 
+### 3. Vídeo de demonstração (cenários b e d)
+
+- **Localização do vídeo (até 3 minutos):** `E2-04-reporta4/reporta/servidor/capturas/demonstracao_reporta.mov`
+- **Cenários demonstrados no vídeo:**
+  - **(b)** Criação de ocorrência offline no Chrome, fecho total da aplicação (`Cmd + Q`) e sincronização automática em segundo plano (*Background Sync*) ao restabelecer a ligação.
+  - **(d)** Submissão offline no segundo browser (Firefox) nas coordenadas `(2, 2)` e fusão automática na ocorrência existente ao sincronizar, com atualização do registo local na loja `minhas` do IndexedDB.
