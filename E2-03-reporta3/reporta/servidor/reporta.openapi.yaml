@@ -1,0 +1,359 @@
+openapi: 3.0.3
+info:
+  title: Reporta — API
+  version: 1.0.0
+  description: >
+    API do Reporta, para comunicar problemas na via pública. O cidadão é identificado pelo UUID
+    do dispositivo, enviado em X-Cidadao. As escritas são idempotentes através de Idempotency-Key.
+    Todas as respostas de /v1 levam Cache-Control: no-store, exceto GET /v1/categorias.
+servers:
+  - url: http://localhost:3000
+tags:
+  - name: Cidadão
+  - name: Administração
+
+paths:
+  /v1/categorias:
+    get:
+      tags: [Cidadão]
+      summary: Lista as categorias e o respetivo raio de agrupamento
+      operationId: listarCategorias
+      responses:
+        '200':
+          description: Categorias.
+          headers:
+            Cache-Control:
+              schema: { type: string, example: 'public, max-age=3600' }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Categoria' }
+
+  /v1/ocorrencias/semelhantes:
+    get:
+      tags: [Cidadão]
+      summary: Candidatas semelhantes a um novo problema (mesma categoria, não resolvidas, dentro do raio)
+      operationId: procurarSemelhantes
+      parameters:
+        - { name: categoria, in: query, required: true, schema: { type: string } }
+        - { name: lat, in: query, required: true, schema: { type: number, minimum: -90, maximum: 90 } }
+        - { name: lng, in: query, required: true, schema: { type: number, minimum: -180, maximum: 180 } }
+      responses:
+        '200':
+          description: Até 5 candidatas, da mais próxima para a mais distante.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [candidatas]
+                properties:
+                  candidatas:
+                    type: array
+                    maxItems: 5
+                    items:
+                      type: object
+                      required: [ocorrencia, distancia]
+                      properties:
+                        ocorrencia: { $ref: '#/components/schemas/Ocorrencia' }
+                        distancia: { type: number, description: Distância em metros. }
+        '400': { $ref: '#/components/responses/PedidoInvalido' }
+
+  /v1/ocorrencias/alteracoes:
+    get:
+      tags: [Cidadão]
+      summary: Ocorrências em que o cidadão participa e que mudaram depois do cursor (pull)
+      operationId: obterAlteracoes
+      parameters:
+        - { $ref: '#/components/parameters/XCidadao' }
+        - name: desde
+          in: query
+          required: true
+          description: Cursor recebido na resposta anterior (0 na primeira vez).
+          schema: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Alterações por ordem de versao e o novo cursor.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [alteracoes, cursor]
+                properties:
+                  alteracoes:
+                    type: array
+                    items: { $ref: '#/components/schemas/Ocorrencia' }
+                  cursor: { type: integer, minimum: 0 }
+        '400': { $ref: '#/components/responses/PedidoInvalido' }
+        '401': { $ref: '#/components/responses/NaoIdentificado' }
+
+  /v1/ocorrencias:
+    get:
+      tags: [Cidadão]
+      summary: Ocorrências não resolvidas dentro de uma caixa geográfica
+      operationId: listarOcorrencias
+      parameters:
+        - name: bbox
+          in: query
+          required: true
+          description: minLng,minLat,maxLng,maxLat
+          schema: { type: string, example: '-9.3,38.6,-9.0,38.9' }
+      responses:
+        '200':
+          description: Ocorrências visíveis.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Ocorrencia' }
+        '400': { $ref: '#/components/responses/PedidoInvalido' }
+    post:
+      tags: [Cidadão]
+      summary: Comunicar um problema (cria uma ocorrência ou reforça uma já existente)
+      operationId: comunicarOcorrencia
+      parameters:
+        - { $ref: '#/components/parameters/XCidadao' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NovaOcorrencia' }
+      responses:
+        '201':
+          description: Ocorrência criada.
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+            Idempotent-Replayed: { $ref: '#/components/headers/IdempotentReplayed' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resultado' }
+        '200':
+          description: Reforçou uma ocorrência existente (reforcada) ou o cidadão já a tinha comunicado (ja-comunicada).
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+            Idempotent-Replayed: { $ref: '#/components/headers/IdempotentReplayed' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resultado' }
+        '400': { $ref: '#/components/responses/PedidoInvalido' }
+        '401': { $ref: '#/components/responses/NaoIdentificado' }
+        '409': { $ref: '#/components/responses/ChaveReutilizada' }
+        '503': { $ref: '#/components/responses/Indisponivel' }
+
+  /v1/ocorrencias/{id}/reforcos:
+    post:
+      tags: [Cidadão]
+      summary: Reforçar uma ocorrência existente
+      operationId: reforcarOcorrencia
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { $ref: '#/components/parameters/XCidadao' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                comentario: { type: string, maxLength: 500 }
+      responses:
+        '201':
+          description: Reforço registado (reforcada).
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+            Idempotent-Replayed: { $ref: '#/components/headers/IdempotentReplayed' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resultado' }
+        '200':
+          description: O cidadão já tinha comunicado esta ocorrência (ja-comunicada).
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+            Idempotent-Replayed: { $ref: '#/components/headers/IdempotentReplayed' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Resultado' }
+        '400': { $ref: '#/components/responses/PedidoInvalido' }
+        '401': { $ref: '#/components/responses/NaoIdentificado' }
+        '404': { $ref: '#/components/responses/NaoEncontrada' }
+        '409': { $ref: '#/components/responses/ChaveReutilizada' }
+        '410':
+          description: A ocorrência já foi resolvida.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+        '503': { $ref: '#/components/responses/Indisponivel' }
+
+  /v1/ocorrencias/{id}/fotografia:
+    get:
+      tags: [Cidadão]
+      summary: Fotografia de uma ocorrência
+      operationId: obterFotografia
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+      responses:
+        '200':
+          description: Imagem JPEG.
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+        '404':
+          description: A ocorrência não existe ou não tem fotografia.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+
+  /v1/admin/ocorrencias/{id}:
+    patch:
+      tags: [Administração]
+      summary: Alterar o estado de uma ocorrência
+      operationId: alterarEstado
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - name: X-Admin-Token
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado: { $ref: '#/components/schemas/Estado' }
+      responses:
+        '200':
+          description: Ocorrência atualizada (a versao sobe se o estado mudou).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Ocorrencia' }
+        '400': { $ref: '#/components/responses/PedidoInvalido' }
+        '403':
+          description: Token de administração em falta ou inválido.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Erro' }
+        '404': { $ref: '#/components/responses/NaoEncontrada' }
+
+components:
+  parameters:
+    XCidadao:
+      name: X-Cidadao
+      in: header
+      required: true
+      description: UUID do dispositivo do cidadão.
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >
+        UUID gerado quando a pendente é criada e repetido em todas as tentativas. Uma repetição
+        com o mesmo corpo devolve a resposta original com Idempotent-Replayed true (24 h).
+      schema: { type: string, format: uuid }
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  headers:
+    Location:
+      description: Endereço da ocorrência.
+      schema: { type: string, example: /v1/ocorrencias/3f2a0c1e-0000-4000-8000-000000000000 }
+    IdempotentReplayed:
+      description: «true» quando a resposta é a guardada de um pedido anterior com a mesma chave.
+      schema: { type: string, enum: ['true'] }
+
+  responses:
+    PedidoInvalido:
+      description: Parâmetros, cabeçalhos ou corpo inválidos.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    NaoIdentificado:
+      description: X-Cidadao em falta ou inválido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    NaoEncontrada:
+      description: A ocorrência não existe.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    ChaveReutilizada:
+      description: Idempotency-Key reutilizada com um corpo diferente.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+    Indisponivel:
+      description: Servidor temporariamente indisponível; repetir com a mesma Idempotency-Key.
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erro' }
+
+  schemas:
+    Estado:
+      type: string
+      enum: [aberta, em-resolucao, resolvida]
+    Categoria:
+      type: object
+      required: [id, nome, raio]
+      properties:
+        id: { type: string, example: buraco }
+        nome: { type: string, example: Buraco ou abatimento no pavimento }
+        raio: { type: integer, description: Raio de agrupamento em metros., example: 15 }
+    Localizacao:
+      type: object
+      required: [lat, lng, precisao]
+      properties:
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        precisao: { type: number, minimum: 0, description: Precisão da medição em metros. }
+    Ocorrencia:
+      type: object
+      required: [id, categoria, descricao, localizacao, temFotografia, estado, comunicacoes, criadaEm, atualizadaEm, versao]
+      properties:
+        id: { type: string, format: uuid }
+        categoria: { type: string }
+        descricao: { type: string, minLength: 10, maxLength: 500 }
+        localizacao: { $ref: '#/components/schemas/Localizacao' }
+        temFotografia: { type: boolean }
+        estado: { $ref: '#/components/schemas/Estado' }
+        comunicacoes: { type: integer, minimum: 1 }
+        criadaEm: { type: string, format: date-time }
+        atualizadaEm: { type: string, format: date-time }
+        versao: { type: integer, minimum: 1 }
+    NovaOcorrencia:
+      type: object
+      required: [categoria, descricao, localizacao]
+      properties:
+        categoria: { type: string }
+        descricao: { type: string, minLength: 10, maxLength: 500 }
+        localizacao: { $ref: '#/components/schemas/Localizacao' }
+        fotografia:
+          type: string
+          nullable: true
+          description: JPEG em data URL (data:image/jpeg;base64,…), até 300 KB.
+        recusadas:
+          type: array
+          description: Ids de candidatas que o cidadão recusou.
+          items: { type: string, format: uuid }
+    Resultado:
+      type: object
+      required: [resultado, ocorrencia]
+      properties:
+        resultado: { type: string, enum: [criada, reforcada, ja-comunicada] }
+        ocorrencia: { $ref: '#/components/schemas/Ocorrencia' }
+    Erro:
+      type: object
+      required: [erro]
+      properties:
+        erro: { type: string }
