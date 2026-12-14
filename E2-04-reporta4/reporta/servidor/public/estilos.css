@@ -33,6 +33,16 @@ button:disabled {
   opacity: 0.55;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #0b554f;
+  outline-offset: 2px;
+}
+
 .cabecalho {
   color: #ffffff;
   background: #0f766e;
@@ -175,7 +185,7 @@ button:disabled {
 
 .titulo-cartao p {
   margin: 0.2rem 0 0;
-  color: #71817e;
+  color: #4a5c59;
   font-size: 0.87rem;
 }
 
@@ -238,7 +248,7 @@ form select {
 form textarea + .ajuda-campo {
   display: block;
   margin: 0.35rem 0 1rem;
-  color: #7a8a87;
+  color: #4a5c59;
   font-size: 0.76rem;
 }
 
@@ -257,7 +267,7 @@ form textarea + .ajuda-campo {
 
 .titulo-localizacao p {
   margin: 0.15rem 0 0;
-  color: #71817e;
+  color: #4a5c59;
   font-size: 0.78rem;
 }
 
@@ -335,7 +345,7 @@ form textarea + .ajuda-campo {
 
 .nota-lista {
   margin: 0 0 0.8rem;
-  color: #7a8a87;
+  color: #4a5c59;
   font-size: 0.78rem;
 }
 
@@ -395,7 +405,7 @@ form textarea + .ajuda-campo {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.9rem;
-  color: #7a8a87;
+  color: #4a5c59;
   font-size: 0.75rem;
 }
 
@@ -502,7 +512,7 @@ form textarea + .ajuda-campo {
 
 .ajuda-campo {
   margin: 0.35rem 0 1rem;
-  color: #7a8a87;
+  color: #4a5c59;
   font-size: 0.76rem;
 }
 
@@ -512,7 +522,7 @@ form textarea + .ajuda-campo {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.5rem;
-  color: #71817e;
+  color: #4a5c59;
   font-size: 0.78rem;
 }
 
@@ -575,7 +585,7 @@ form textarea + .ajuda-campo {
 }
 
 .candidata .detalhe-candidata {
-  color: #7a8a87;
+  color: #4a5c59;
   font-size: 0.74rem;
 }
 
@@ -635,7 +645,7 @@ form textarea + .ajuda-campo {
 }
 
 .estado-ocorrencia.resolvida {
-  color: #68716f;
+  color: #3f4a48;
   background: #e9edeb;
 }
 

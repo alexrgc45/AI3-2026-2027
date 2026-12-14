@@ -225,6 +225,7 @@
   /* ---------- arranque ---------- */
 
   document.addEventListener('DOMContentLoaded', async () => {
+    await pedirArmazenamentoPersistente();
     const estadoEl = $('estado-sw');
 
     if ('serviceWorker' in navigator) {
@@ -278,3 +279,20 @@
     pedirSyncSePossivel(); // arranque
   });
 })();
+
+
+async function pedirArmazenamentoPersistente() {
+  if (!navigator.storage || !navigator.storage.persist) {
+    console.log('[Storage] API navigator.storage.persist() nao suportada.');
+    return null;
+  }
+
+  try {
+    const concedido = await navigator.storage.persist();
+    console.log(`[Storage] navigator.storage.persist() -> ${concedido}`);
+    return concedido;
+  } catch (erro) {
+    console.warn('[Storage] Erro ao pedir persistencia:', erro);
+    return false;
+  }
+}

@@ -2,6 +2,8 @@ openapi: 3.0.3
 info:
   title: Reporta — API
   version: 1.0.0
+  license:
+    name: Uso académico
   description: >
     API do Reporta, para comunicar problemas na via pública. O cidadão é identificado pelo UUID
     do dispositivo, enviado em X-Cidadao, ou pela sessão autenticada em cookie nas operações
@@ -14,12 +16,15 @@ servers:
   - url: http://localhost:3000
 tags:
   - name: Cidadão
+    description: Operações disponíveis à aplicação PWA e aos cidadãos.
   - name: Administração
+    description: Operações administrativas protegidas pelo token X-Admin-Token.
 
 paths:
   /v1/auth/github/inicio:
     get:
       tags: [Cidadão]
+      security: []
       summary: Iniciar autenticação GitHub com PKCE
       operationId: iniciarAutenticacaoGitHub
       responses:
@@ -39,6 +44,7 @@ paths:
   /v1/auth/github/retorno:
     get:
       tags: [Cidadão]
+      security: []
       summary: Validar o callback, trocar o código e criar uma sessão local
       operationId: concluirAutenticacaoGitHub
       parameters:
@@ -82,6 +88,7 @@ paths:
   /v1/sessao:
     get:
       tags: [Cidadão]
+      security: []
       summary: Consultar a sessão local sem expor o token OAuth
       operationId: obterSessao
       responses:
@@ -100,6 +107,7 @@ paths:
               schema: { $ref: '#/components/schemas/Erro' }
     delete:
       tags: [Cidadão]
+      security: []
       summary: Terminar a sessão local
       operationId: terminarSessao
       responses:
@@ -112,6 +120,7 @@ paths:
   /v1/categorias:
     get:
       tags: [Cidadão]
+      security: []
       summary: Lista as categorias e o respetivo raio de agrupamento
       operationId: listarCategorias
       responses:
@@ -129,10 +138,16 @@ paths:
   /v1/ocorrencias/semelhantes:
     get:
       tags: [Cidadão]
+      security: []
       summary: Candidatas semelhantes a um novo problema (mesma categoria, não resolvidas, dentro do raio)
       operationId: procurarSemelhantes
       parameters:
-        - { name: categoria, in: query, required: true, schema: { type: string } }
+        - name: categoria
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [buraco, iluminacao, lixo, semaforo, sinalizacao]
         - { name: lat, in: query, required: true, schema: { type: number, minimum: -90, maximum: 90 } }
         - { name: lng, in: query, required: true, schema: { type: number, minimum: -180, maximum: 180 } }
       responses:
@@ -188,6 +203,7 @@ paths:
   /v1/ocorrencias:
     get:
       tags: [Cidadão]
+      security: []
       summary: Ocorrências não resolvidas dentro de uma caixa geográfica
       operationId: listarOcorrencias
       parameters:
@@ -291,6 +307,7 @@ paths:
   /v1/ocorrencias/{id}/fotografia:
     get:
       tags: [Cidadão]
+      security: []
       summary: Fotografia de uma ocorrência
       operationId: obterFotografia
       parameters:
@@ -310,6 +327,7 @@ paths:
   /v1/admin/ocorrencias/{id}:
     patch:
       tags: [Administração]
+      security: []
       summary: Alterar o estado de uma ocorrência
       operationId: alterarEstado
       parameters:
@@ -429,9 +447,21 @@ components:
       type: object
       required: [id, nome, raio]
       properties:
-        id: { type: string, example: buraco }
-        nome: { type: string, example: Buraco ou abatimento no pavimento }
-        raio: { type: integer, description: Raio de agrupamento em metros., example: 15 }
+        id:
+          type: string
+          enum: [buraco, iluminacao, lixo, semaforo, sinalizacao]
+        nome:
+          type: string
+          enum:
+            - Buraco ou abatimento no pavimento
+            - Iluminacao publica
+            - Lixo ou entulho na via publica
+            - Semaforo avariado
+            - Sinalizacao rodoviaria
+        raio:
+          type: integer
+          description: Raio de agrupamento em metros.
+          enum: [15, 30, 20, 25]
     Localizacao:
       type: object
       required: [lat, lng, precisao]
@@ -444,7 +474,9 @@ components:
       required: [id, categoria, descricao, localizacao, temFotografia, estado, comunicacoes, criadaEm, atualizadaEm, versao]
       properties:
         id: { type: string, format: uuid }
-        categoria: { type: string }
+        categoria:
+          type: string
+          enum: [buraco, iluminacao, lixo, semaforo, sinalizacao]
         descricao: { type: string, minLength: 10, maxLength: 500 }
         localizacao: { $ref: '#/components/schemas/Localizacao' }
         temFotografia: { type: boolean }
@@ -457,7 +489,9 @@ components:
       type: object
       required: [categoria, descricao, localizacao]
       properties:
-        categoria: { type: string }
+        categoria:
+          type: string
+          enum: [buraco, iluminacao, lixo, semaforo, sinalizacao]
         descricao: { type: string, minLength: 10, maxLength: 500 }
         localizacao: { $ref: '#/components/schemas/Localizacao' }
         fotografia:
